@@ -48,6 +48,7 @@ enum class FileType {
     NAX,
     KIP,
     DeconstructedRomDirectory,
+    NUP,
 };
 
 /**

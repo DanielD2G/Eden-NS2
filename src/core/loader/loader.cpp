@@ -28,6 +28,7 @@
 #include "core/loader/nca.h"
 #include "core/loader/nro.h"
 #include "core/loader/nso.h"
+#include "core/loader/nup.h"
 #include "core/loader/nsp.h"
 #include "core/loader/xci.h"
 
@@ -130,6 +131,9 @@ FileType IdentifyFile(FileSys::VirtualFile file) {
             IdentifyFileLoader<AppLoader_DeconstructedRomDirectory>(file)) {
         return *romdir_type;
     }
+    if (const auto nup_type = IdentifyFileLoader<AppLoader_NUP>(file)) {
+        return *nup_type;
+    }
     if (const auto nsp_type = IdentifyFileLoader<AppLoader_NSP>(file)) {
         return *nsp_type;
     } else if (const auto xci_type = IdentifyFileLoader<AppLoader_XCI>(file)) {
@@ -195,6 +199,8 @@ FileType GuessFromFilename(const std::string& name) {
         return FileType::NSZ;
     else if (extension == "kip")
         return FileType::KIP;
+    else if (extension == "nup")
+        return FileType::NUP;
     return FileType::Unknown;
 }
 
@@ -220,6 +226,8 @@ std::string GetFileTypeString(FileType type) {
         return "KIP";
     case FileType::DeconstructedRomDirectory:
         return "Directory";
+    case FileType::NUP:
+        return "NUP";
     case FileType::Error:
     case FileType::Unknown:
         break;
@@ -384,6 +392,10 @@ static std::unique_ptr<AppLoader> GetFileLoader(Core::System& system, FileSys::V
     // NX deconstructed ROM directory.
     case FileType::DeconstructedRomDirectory:
         return std::make_unique<AppLoader_DeconstructedRomDirectory>(std::move(file));
+
+    // NUP container of unencrypted ExeFS/RomFS trees.
+    case FileType::NUP:
+        return std::make_unique<AppLoader_NUP>(std::move(file));
 
     default:
         return nullptr;
